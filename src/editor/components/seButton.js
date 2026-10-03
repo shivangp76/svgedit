@@ -231,6 +231,8 @@ export class ToolButton extends HTMLElement {
         // only track keyboard shortcuts for the body containing the SVG-Editor
         if (e.target.nodeName !== 'BODY') return
         if (normalizeShortcut(t(shortcut)) !== getPressedShortcut(e)) return
+        // A hidden button cannot be clicked, so neither can its shortcut
+        if (getComputedStyle(this).display === 'none') return
         if (e.repeat && this.hasAttribute('no-repeat')) {
           e.preventDefault()
           return

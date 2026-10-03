@@ -332,6 +332,10 @@ class Editor extends EditorStartup {
           this.pasteInCenter()
         }
       },
+      // The redo button listens for Cmd+Y, but macOS also uses Cmd+Shift+Z
+      ...(isMac()
+        ? [{ key: ['shift+meta+z', true], fn: () => { this.topPanel.clickRedo() } }]
+        : []),
       {
         key: 'escape',
         fn: () => {

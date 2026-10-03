@@ -130,6 +130,8 @@ export class SeMenuItem extends HTMLElement {
         // only track keyboard shortcuts for the body containing the SVG-Editor
         if (this.hidden || this.$menuitem.disabled || e.target.nodeName !== 'BODY') return
         if (normalizeShortcut(shortcut) !== getPressedShortcut(e)) return
+        // A hidden item cannot be clicked, so neither can its shortcut
+        if (getComputedStyle(this).display === 'none') return
         if (!e.repeat || !this.hasAttribute('no-repeat')) this.click()
         e.preventDefault()
       }

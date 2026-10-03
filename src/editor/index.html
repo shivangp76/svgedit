@@ -30,6 +30,8 @@
       within the following file to svgEditor.setConfig -->
 <script type="module">
   import Editor from './Editor.js'
+  import { loadSparesConfig } from './extensions/ext-spares/config.js'
+  const sparesConfig = await loadSparesConfig
   /* for available options see the file `docs/tutorials/ConfigOptions.md */
   const svgEditor = new Editor(document.getElementById('container'))
   const extensions = [
@@ -57,32 +59,33 @@
     extensions.splice(extensions.indexOf('ext-storage'), 1)
   }
 
-  // This is set in spares
-  // const question_mask_fill_color = "FF7E7E"
-  const other_mask_fill_color = "FFEBA2" // yellow
-  const line_width = 1
-  const line_color = "000000" // solid black
-  const font_size = 16
-  const font_family = "Sans-serif"
+  // From the user's spares config. The fallbacks are the defaults of `ImageOcclusionConfig`.
+  // Outside spares (no config, as in svgedit's own tests) svgedit's defaults stay.
+  const hex = (color, fallback) => (color ?? fallback).replace(/^#/, '')
+  const sparesSettings = sparesConfig
+    ? {
+        initFill: {
+          color: hex(sparesConfig.fill_color, 'FFEBA2'),
+        },
+        initStroke: {
+          width: sparesConfig.stroke_width ?? 1,
+          color: hex(sparesConfig.stroke_color, '000000'),
+        },
+        text: {
+          stroke_width: 0,
+          font_size: sparesConfig.font_size ?? 16,
+          font_family: sparesConfig.font_family ?? 'Sans-serif',
+        },
+        initTool: sparesConfig.initial_tool ?? 'rect',
+        showlayers: true,
+      }
+    : {}
   svgEditor.setConfig({
     allowInitialUserOverride: true,
     noDefaultExtensions: true,
     no_save_warning: true,
-    initFill: {
-      color: other_mask_fill_color,
-    },
-    initStroke: {
-      width: line_width,
-      color: line_color,
-    },
-    text: {
-      stroke_width: 0,
-      font_size: font_size,
-      font_family: font_family,
-    },
-    initTool: 'rect',
+    ...sparesSettings,
     allowedOrigins: ['null'],
-    showlayers: true,
     // canvasName: "default",
     noStorageOnLoad: true,
     // dynamicOutput: false,

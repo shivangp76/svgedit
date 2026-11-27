@@ -11,9 +11,9 @@ export default defineConfig({
       formats: ['es'],
       fileName: () => 'svgcanvas.js'
     },
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        inlineDynamicImports: true
+        codeSplitting: false
       }
     }
   }

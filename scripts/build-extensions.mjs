@@ -63,13 +63,12 @@ await build({
     emptyOutDir: false, // main build already wrote Editor.js, keep it
     sourcemap: true,
     minify: false, // keep exports intact
-    rollupOptions: {
+    rolldownOptions: {
       treeshake: false,
       preserveEntrySignatures: 'strict',
       input: entries,
       output: {
         format: 'es',
-        inlineDynamicImports: false,
         preserveModules: true,
         preserveModulesRoot: extensionsRoot,
         entryFileNames: '[name].js',

@@ -84,9 +84,9 @@ export default defineConfig({
       formats: ['es', 'iife'],
       fileName: format => (format === 'iife' ? 'iife-Editor.js' : 'Editor.js')
     },
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        inlineDynamicImports: true
+        codeSplitting: false
       }
     }
   },

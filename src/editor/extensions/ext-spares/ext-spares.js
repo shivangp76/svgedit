@@ -6,7 +6,7 @@
  *
  */
 import { fileOpen } from 'browser-fs-access'
-import { STANDALONE_CONFIG_PATH, sparesConfig } from './config.js'
+import { STANDALONE_CONFIG_PATH, loadSparesConfig } from './config.js'
 import { createShortcutsDialog } from './shortcuts.js'
 
 const name = 'spares'
@@ -68,6 +68,7 @@ export default {
     const { svgCanvas } = svgEditor
     const { $id, $click } = svgCanvas
     await loadExtensionTranslation(svgEditor)
+    const sparesConfig = await loadSparesConfig
 
     // Shapes drawn after loading should be clozes. Loading a string does not refresh the layers
     // panel, so it is repopulated.

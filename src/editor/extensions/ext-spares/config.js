@@ -35,4 +35,6 @@ const load = async () => {
   return {}
 }
 
-export const sparesConfig = await load()
+// A promise, not the awaited config: a top-level await would stop the iife build, which inlines the
+// extensions
+export const loadSparesConfig = load()

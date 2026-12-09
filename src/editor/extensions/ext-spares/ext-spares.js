@@ -68,7 +68,7 @@ export default {
     const { svgCanvas } = svgEditor
     const { $id, $click } = svgCanvas
     await loadExtensionTranslation(svgEditor)
-    const sparesConfig = await loadSparesConfig
+    const sparesConfig = (await loadSparesConfig) ?? {}
 
     // Shapes drawn after loading should be clozes. Loading a string does not refresh the layers
     // panel, so it is repopulated.

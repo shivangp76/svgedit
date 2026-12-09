@@ -60,26 +60,32 @@
   }
 
   // From the user's spares config. The fallbacks are the defaults of `ImageOcclusionConfig`.
+  // Outside spares (no config, as in svgedit's own tests) svgedit's defaults stay.
   const hex = (color, fallback) => (color ?? fallback).replace(/^#/, '')
+  const sparesSettings = sparesConfig
+    ? {
+        initFill: {
+          color: hex(sparesConfig.fill_color, 'FFEBA2'),
+        },
+        initStroke: {
+          width: sparesConfig.stroke_width ?? 1,
+          color: hex(sparesConfig.stroke_color, '000000'),
+        },
+        text: {
+          stroke_width: 0,
+          font_size: sparesConfig.font_size ?? 16,
+          font_family: sparesConfig.font_family ?? 'Sans-serif',
+        },
+        initTool: sparesConfig.initial_tool ?? 'rect',
+        showlayers: true,
+      }
+    : {}
   svgEditor.setConfig({
     allowInitialUserOverride: true,
     noDefaultExtensions: true,
     no_save_warning: true,
-    initFill: {
-      color: hex(sparesConfig.fill_color, 'FFEBA2'),
-    },
-    initStroke: {
-      width: sparesConfig.stroke_width ?? 1,
-      color: hex(sparesConfig.stroke_color, '000000'),
-    },
-    text: {
-      stroke_width: 0,
-      font_size: sparesConfig.font_size ?? 16,
-      font_family: sparesConfig.font_family ?? 'Sans-serif',
-    },
-    initTool: sparesConfig.initial_tool ?? 'rect',
+    ...sparesSettings,
     allowedOrigins: ['null'],
-    showlayers: true,
     // canvasName: "default",
     noStorageOnLoad: true,
     // dynamicOutput: false,

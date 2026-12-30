@@ -20,7 +20,6 @@ const shortcutSections = (embedded) => [
       [['1'], 'Select the Markup layer'],
       [['2'], 'Select the Clozes layer'],
       [['Shift+C'], 'Edit the cloze settings of the selected shape (Enter or Escape returns to the canvas)'],
-      ...(embedded ? [] : [[['Shift+B'], 'Change the background image']]),
       [['?'], 'Show these shortcuts']
     ]
   },

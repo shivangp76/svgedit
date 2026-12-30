@@ -30,8 +30,7 @@
       within the following file to svgEditor.setConfig -->
 <script type="module">
   import Editor from './Editor.js'
-  import { loadSparesConfig } from './extensions/ext-spares/config.js'
-  const sparesConfig = await loadSparesConfig
+  import { sparesConfig } from './extensions/ext-spares/config.js'
   /* for available options see the file `docs/tutorials/ConfigOptions.md */
   const svgEditor = new Editor(document.getElementById('container'))
   const extensions = [
@@ -53,9 +52,10 @@
     // 'ext-xdomain-messaging',
   ]
   extensions.push(...otherExtensions);
+  const embedded = sparesConfig !== null
   // Embedded in the spares frontend, the image occlusion is saved to the server. Storing it in the
   // browser too would share the frontend's storage and prompt on every open.
-  if (new URLSearchParams(window.location.search).get('embedded') === '1') {
+  if (embedded) {
     extensions.splice(extensions.indexOf('ext-storage'), 1)
   }
 
@@ -78,19 +78,20 @@
         },
         initTool: sparesConfig.initial_tool ?? 'rect',
         showlayers: true,
+        no_save_warning: true,
+        noStorageOnLoad: true,
       }
     : {}
   svgEditor.setConfig({
     allowInitialUserOverride: true,
-    noDefaultExtensions: true,
-    no_save_warning: true,
+    noDefaultExtensions: embedded,
     ...sparesSettings,
     allowedOrigins: ['null'],
     // canvasName: "default",
-    noStorageOnLoad: true,
     // dynamicOutput: false,
     // userExtensions: [/* { pathName: '/packages/react-test/dist/react-test.js' } */]
-    extensions: extensions,
+    // Outside spares, svgedit adds its own default extensions, also ones new upstream
+    extensions: embedded ? extensions : otherExtensions,
   })
   svgEditor.init()
   // svgEditor.svgCanvas.renameCurrentLayer("Markup")

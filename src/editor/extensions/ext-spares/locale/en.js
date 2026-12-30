@@ -13,9 +13,6 @@ export default {
       label: 'Cloze Settings'
     },
     {
-      label: 'Change Background Image'
-    },
-    {
       label: 'Keyboard Shortcuts'
     }
   ]

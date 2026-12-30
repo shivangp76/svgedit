@@ -5,8 +5,7 @@
  *
  *
  */
-import { fileOpen } from 'browser-fs-access'
-import { STANDALONE_CONFIG_PATH, loadSparesConfig } from './config.js'
+import { sparesConfig } from './config.js'
 import { createShortcutsDialog } from './shortcuts.js'
 
 const name = 'spares'
@@ -22,7 +21,6 @@ const EMBEDDED_HIDDEN_TOOLS = [
   'tool_open',
   'tool_save',
   'tool_save_as',
-  'tool_change_background',
   'tool_docprops',
   'tool_editor_homepage'
 ]
@@ -46,21 +44,6 @@ const loadExtensionTranslation = async function (svgEditor) {
   svgEditor.i18next.addResourceBundle(lang, name, translationModule.default)
 }
 
-/** Resolves with the element with `id` once it is in the document. */
-const whenElement = (id) => new Promise((resolve) => {
-  const find = () => document.getElementById(id)
-  const element = find()
-  if (element) return resolve(element)
-  const observer = new MutationObserver(() => {
-    const found = find()
-    if (found) {
-      observer.disconnect()
-      resolve(found)
-    }
-  })
-  observer.observe(document.body, { childList: true, subtree: true })
-})
-
 export default {
   name,
   async init (_S) {
@@ -68,7 +51,6 @@ export default {
     const { svgCanvas } = svgEditor
     const { $id, $click } = svgCanvas
     await loadExtensionTranslation(svgEditor)
-    const sparesConfig = (await loadSparesConfig) ?? {}
 
     // Shapes drawn after loading should be clozes. Loading a string does not refresh the layers
     // panel, so it is repopulated.
@@ -78,25 +60,13 @@ export default {
     }
 
     const setup = async () => {
-      if (!sparesConfig.template) {
-        alert(`The image occlusion template could not be loaded from ${STANDALONE_CONFIG_PATH}. Start the editor with \`spares_frontend --image-occlusion\`.`)
-        return
-      }
+      // Outside spares, the drawing stays svgedit's
+      if (!sparesConfig?.template) return
       await svgEditor.loadFromString(sparesConfig.template)
       selectClozesLayer()
       svgEditor.bottomPanel.changeZoom('canvas')
       // Undoing the template would remove the layers the parser looks for
       svgCanvas.undoMgr.resetUndoStack()
-      // Given by `spares_frontend --image-occlusion --image <PATH>`
-      const { background } = sparesConfig
-      if (background && !embedded) {
-        try {
-          await loadBackgroundImage(background.url, background.name)
-          svgCanvas.undoMgr.resetUndoStack()
-        } catch (error) {
-          alert(error.message)
-        }
-      }
     }
 
     const setBackgroundImage = (imageURL, width, height, title) => {
@@ -133,39 +103,8 @@ export default {
       }
     }
 
-    const getFileStem = (filepath) => {
-      return filepath.split('/').pop().split('.').slice(0, -1).join('.')
-    }
-
     const showInput = (on) => {
       $id('elem_cloze_settings').style.display = (on) ? 'block' : 'none'
-    }
-
-    /** Shows the image at `imageURL` behind the clozes, and names them after `fileName`. */
-    const loadBackgroundImage = (imageURL, fileName) => new Promise((resolve, reject) => {
-      const img = new Image()
-      img.onload = () => {
-        setBackgroundImage(imageURL, img.naturalWidth, img.naturalHeight, getFileStem(fileName) + '_clozes.svg')
-        resolve()
-      }
-      img.onerror = () => reject(new Error(`Failed to load the image ${fileName}`))
-      img.src = imageURL
-    })
-
-    const clickOpen = async function () {
-      try {
-        const blob = await fileOpen({
-          mimeTypes: ['image/*']
-        })
-        const imageURL = URL.createObjectURL(blob)
-        await loadBackgroundImage(imageURL, blob.name)
-        // Clean up the URL
-        URL.revokeObjectURL(imageURL)
-      } catch (err) {
-        if (err.name !== 'AbortError') {
-          return console.error(err)
-        }
-      }
     }
 
     return {
@@ -224,24 +163,12 @@ export default {
           event.preventDefault()
         })
 
-        // Change background image
-        const label1 = `${name}:contextTools.1.label`
-        // `B` is bold
-        const shortcut1 = 'shift+B'
-        const buttonTemplate = `
-        <se-menu-item id="tool_change_background" label="${label1}" shortcut="${shortcut1}" src="new.svg"></se-menu-item>`
-        svgCanvas.insertChildAtIndex($id('main_button'), buttonTemplate, 0)
-        $click($id('tool_change_background'), clickOpen.bind(this))
-
         // Keyboard shortcuts popup, last in the main menu
-        const label2 = `${name}:contextTools.2.label`
+        const label1 = `${name}:contextTools.1.label`
         const shortcutsTemplate = `
-        <se-menu-item id="tool_spares_shortcuts" label="${label2}" shortcut="shift+?" src="context_menu.svg"></se-menu-item>`
+        <se-menu-item id="tool_spares_shortcuts" label="${label1}" shortcut="shift+?" src="context_menu.svg"></se-menu-item>`
         svgCanvas.insertChildAtIndex($id('main_button'), shortcutsTemplate, Infinity)
         $click($id('tool_spares_shortcuts'), createShortcutsDialog(embedded))
-
-        // Change clozes file. Extensions load in parallel, so ext-opensave may not have added it yet.
-        whenElement('tool_open').then((toolOpen) => { toolOpen.label = 'Open Clozes SVG' })
 
         if (embedded) {
           // A stylesheet also hides tools other extensions have not added yet
